@@ -18,6 +18,17 @@ all: reserve cpplint cppcheck
 reserve: reserve.cpp
 	gcc -o reserve reserve.cpp
 
+test: reserve-test
+	./reserve-test available
+	./reserve-test occupied
+	./reserve-test exhausted
+	./reserve-test zero
+	./reserve-test traversal
+	./reserve-test fallback
+
+reserve-test: reserve.cpp reserve-test.cpp
+	gcc -o reserve-test reserve-test.cpp
+
 cpplint: reserve.cpp target
 	wget -N http://google-styleguide.googlecode.com/svn/trunk/cpplint/cpplint.py -O target/cpplint.py
 	python target/cpplint.py --filter=-runtime/threadsafe_fn reserve.cpp
@@ -29,6 +40,6 @@ target:
 	mkdir target
 
 clean:
-	rm -f reserve
+	rm -f reserve reserve-test
 	rm -f cpplint.py
 

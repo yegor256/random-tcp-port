@@ -32,7 +32,7 @@ int allocate() {
     if (sock < 0) {
         if (errno == EMFILE) {
             /* too many open files */
-            return 0;
+            return -1;
         }
         perror("socket()");
         exit(-1);
@@ -46,12 +46,16 @@ int allocate() {
 // at the moment and return 1 if it's avaiable, zero otherwise
 int available(int port) {
     int sock = allocate();
+    if (sock < 0) {
+        return 0;
+    }
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
     addr.sin_addr.s_addr = htonl(inet_addr("0.0.0.0"));
     int error = bind(sock, (struct sockaddr*) &addr, sizeof(addr));
+    close(sock);
     return error == 0;
 }
 
@@ -73,40 +77,50 @@ int main() {
     struct timeval tv;
     gettimeofday(&tv, 0);
     srand(tv.tv_usec);
-    struct sockaddr_in addr;
     int attempts;
+    int start = rand() % 100;
     for (attempts = 0; attempts < 100; ++attempts) {
-        int port = 5000 + rand() % 100;
+        int port = 5000 + (start + attempts) % 100;
         if (available(port)) {
             printf("%d\n", port);
             return 0;
         }
     }
-    socklen_t len = sizeof(addr);
-    addr.sin_port = 0;
-    while (addr.sin_port < 1024) {
+    int port = 0;
+    while (port < 1024) {
         sleep(10);
         if (++attempts > 500) {
             fprintf(stderr, "failed to reseve a port\n");
             return -1;
         }
         int sock = allocate();
-        if (sock == 0) {
+        if (sock < 0) {
             continue;
         }
+        struct sockaddr_in addr;
+        memset(&addr, 0, sizeof(addr));
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_ANY);
         if (bind(sock, (struct sockaddr*) &addr, sizeof(addr)) != 0) {
-            if (errno == EADDRINUSE) {
+            int error = errno;
+            close(sock);
+            if (error == EADDRINUSE) {
                 /* address already in use */
                 continue;
             }
+            errno = error;
             perror("bind()");
             return -1;
         }
+        socklen_t len = sizeof(addr);
         if (getsockname(sock, (struct sockaddr*) &addr, &len) != 0) {
             perror("getsockname()");
+            close(sock);
             return -1;
         }
+        port = ntohs(addr.sin_port);
+        close(sock);
     }
-    printf("%d\n", addr.sin_port);
+    printf("%d\n", port);
     return 0;
 }
