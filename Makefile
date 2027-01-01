@@ -13,6 +13,8 @@
 # limitations under the License.
 #
 
+.PHONY: all cpplint cppcheck clean
+
 all: reserve cpplint cppcheck
 
 reserve: reserve.cpp
@@ -29,15 +31,11 @@ test: reserve-test
 reserve-test: reserve.cpp reserve-test.cpp
 	gcc -o reserve-test reserve-test.cpp
 
-cpplint: reserve.cpp target
-	wget -N http://google-styleguide.googlecode.com/svn/trunk/cpplint/cpplint.py -O target/cpplint.py
-	python target/cpplint.py --filter=-runtime/threadsafe_fn reserve.cpp
-
+cpplint: reserve.cpp
+	cpplint --filter=-runtime/threadsafe_fn reserve.cpp
+  
 cppcheck: reserve.cpp
-	cppcheck . --suppress=missingIncludeSystem --std=posix --enable=all
-
-target:
-	mkdir target
+	cppcheck . --suppress=missingIncludeSystem --library=posix --enable=all
 
 clean:
 	rm -f reserve reserve-test

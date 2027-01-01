@@ -1,7 +1,10 @@
-[![Build Status](https://travis-ci.org/yegor256/random-tcp-port.svg?branch=master)](https://travis-ci.org/yegor256/random-tcp-port)
+# random-tcp-port
 
-Reserve a random TCP port on POSIX-compatible system (Linux, Mac OS, Windows, etc). First, compile
-it using `make`:
+[![make](https://github.com/yegor256/random-tcp-port/actions/workflows/make.yml/badge.svg)](https://github.com/yegor256/random-tcp-port/actions/workflows/make.yml)
+
+Reserve a random TCP port on a POSIX-compatible system (Linux, Mac OS, Windows, etc).
+Install GCC, Make, `cpplint`, and `cppcheck` and make sure they are on your `PATH`.
+Then compile and run the checks with `make`:
 
 > make clean && make
 
@@ -22,7 +25,7 @@ to submit a pull request :)
 Even though this tool is really small, it uses all possible open source
 static analysis tools I managed to find on the market, including:
 
- * [cpplint](http://en.wikipedia.org/wiki/Cpplint)
- * [cppcheck](http://cppcheck.sourceforge.net/)
+* [cpplint](http://en.wikipedia.org/wiki/Cpplint)
+* [cppcheck](http://cppcheck.sourceforge.net/)
 
 If you know any others, feel free to submit a pull request.
