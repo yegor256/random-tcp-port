@@ -8,3 +8,4 @@ script:
   - make clean
   - make reserve
   - ./reserve
+  - make test
